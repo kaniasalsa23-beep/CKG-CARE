@@ -150,16 +150,16 @@ Agar pengembangan tim berjalan rapi tanpa konflik kode:
 
 ---
 
-## 7. 👥 Tim Pengembang — Kelompok 2 (Pemberdayaan Masyarakat)
+## 7. 👥 Tim Pengembang & Kontributor — Kelompok 2 (Pemberdayaan Masyarakat)
 
 Proyek ini disusun dan dikembangkan melalui kemitraan bersama **UPTD Puskesmas Karangkancana** oleh mahasiswa **Kelompok 2**:
 
-| No | Nama Lengkap | Peran dalam Tim |
-| :---: | :--- | :--- |
-| **1** | **Ade Imron** | 👑 **Ketua Tim Pelaksana** |
-| **2** | **Kania Salsabila Aprilianti** | 💻 **Anggota Tim (Pengembang & Dokumentasi)** |
-| **3** | **Dea Ananda** | 🧩 **Anggota Tim (Analisis Kebutuhan & Sistem)** |
-| **4** | **Dhani Agung Firdaus** | 🛠️ **Anggota Tim (Implementasi & Pengujian)** |
+| No | Nama Lengkap | Username GitHub | Peran dalam Tim |
+| :---: | :--- | :--- | :--- |
+| **1** | **Ade Imron** | - | 👑 **Ketua Tim Pelaksana** |
+| **2** | **Kania Salsabila Aprilianti** | [@kaniasalsa23-beep](https://github.com/kaniasalsa23-beep) | 💻 **Anggota Tim (Pengembang & Dokumentasi)** |
+| **3** | **Dea Ananda** | [@deaannd994-art](https://github.com/deaannd994-art) | 🧩 **Anggota Tim (Analisis Kebutuhan & Sistem)** |
+| **4** | **Dhani Agung Firdaus** | - | 🛠️ **Anggota Tim (Implementasi & Pengujian)** |
 
 ---
 

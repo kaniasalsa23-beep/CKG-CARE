@@ -1,0 +1,284 @@
+/* ==========================================================================
+   CKG-CARE — Sistem Pencatatan Digital Cek Kesehatan Gratis
+   UPTD Puskesmas Karangkancana
+   Custom Stylesheet, Accessibility Mode (Ramah Lansia), & Print Layout
+   ========================================================================== */
+
+:root {
+  --ckg-surface: #F8FAFC;
+  --ckg-card: #FFFFFF;
+  --ckg-emerald: #0D9488;
+  --ckg-emerald-dark: #0F766E;
+  --ckg-emerald-light: #CCFBF1;
+  --ckg-blue: #0284C7;
+  --ckg-blue-dark: #0369A1;
+  --ckg-blue-light: #E0F2FE;
+  --ckg-text: #0F172A;
+  --ckg-muted: #64748B;
+  --ckg-border: #E2E8F0;
+}
+
+html {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  scroll-behavior: smooth;
+  background-color: var(--ckg-surface);
+  color: var(--ckg-text);
+}
+
+body {
+  background-color: var(--ckg-surface);
+  color: var(--ckg-text);
+  overflow-x: hidden;
+  transition: font-size 0.2s ease, background-color 0.2s ease;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Smooth view & modal animations */
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-pop {
+  animation: modalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Sidebar active indicator */
+.nav-item {
+  transition: all 0.16s ease;
+}
+.nav-item.active {
+  background: linear-gradient(135deg, #0D9488 0%, #0284C7 100%);
+  color: #FFFFFF;
+  box-shadow: 0 6px 16px -4px rgba(13, 148, 136, 0.35);
+}
+.nav-item.active svg {
+  color: #FFFFFF;
+}
+
+/* Interactive KPI cards */
+.kpi-card {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.12);
+  border-color: #99F6E4;
+}
+
+/* Focus visibility */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+a:focus-visible {
+  outline: 2.5px solid #0284C7;
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   INCLUSIVE DESIGN: MODE RAMAH LANSIA / AKSESIBILITAS (High-Readability Mode)
+   ========================================================================== */
+html.elderly-mode {
+  font-size: 18px;
+}
+
+body.elderly-mode {
+  line-height: 1.65;
+  background-color: #FFFFFF;
+}
+
+body.elderly-mode .text-xs {
+  font-size: 0.88rem !important;
+  line-height: 1.45 !important;
+}
+
+body.elderly-mode .text-sm {
+  font-size: 0.98rem !important;
+  line-height: 1.5 !important;
+}
+
+body.elderly-mode .text-slate-400,
+body.elderly-mode .text-slate-500 {
+  color: #334155 !important;
+}
+
+body.elderly-mode .text-slate-600 {
+  color: #1E293B !important;
+}
+
+body.elderly-mode button:not(.toast-close-btn),
+body.elderly-mode .btn-accessible,
+body.elderly-mode input:not([type="checkbox"]):not([type="radio"]),
+body.elderly-mode select {
+  min-height: 46px;
+  border-width: 2px !important;
+  font-weight: 600;
+}
+
+body.elderly-mode input[type="checkbox"],
+body.elderly-mode input[type="radio"] {
+  width: 22px;
+  height: 22px;
+}
+
+body.elderly-mode .card-surface,
+body.elderly-mode .kpi-card {
+  border-width: 2px !important;
+  border-color: #94A3B8 !important;
+}
+
+body.elderly-mode table th,
+body.elderly-mode table td {
+  padding-top: 0.9rem !important;
+  padding-bottom: 0.9rem !important;
+}
+
+body.elderly-mode button:focus-visible,
+body.elderly-mode input:focus-visible,
+body.elderly-mode select:focus-visible,
+body.elderly-mode textarea:focus-visible {
+  outline: 4px solid #0F172A;
+  outline-offset: 2px;
+}
+
+.elderly-toggle-btn.is-active {
+  background-color: #0D9488 !important;
+  color: #FFFFFF !important;
+  border-color: #0F766E !important;
+}
+.elderly-toggle-btn.is-active:hover {
+  background-color: #0F766E !important;
+  color: #FFFFFF !important;
+}
+.elderly-toggle-btn.is-active svg {
+  color: #FFFFFF !important;
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION
+   ========================================================================== */
+.toast-item {
+  animation: fadeSlideUp 0.2s ease forwards;
+}
+
+/* ==========================================================================
+   PRINT STYLESHEET (Laporan Resmi Siap Cetak UPTD Puskesmas Karangkancana)
+   ========================================================================== */
+@page {
+  size: A4 portrait;
+  margin: 12mm 14mm;
+}
+
+.print-only {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    font-size: 11pt !important;
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .no-print,
+  #loginScreen,
+  #appSidebar,
+  #appHeader,
+  #toastContainer,
+  .modal-backdrop {
+    display: none !important;
+  }
+
+  #appShell,
+  #mainWrapper,
+  #mainContent {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #FFFFFF !important;
+  }
+
+  /* Hide every view except the official print sheet when printing */
+  .app-view {
+    display: none !important;
+  }
+
+  #printSheet {
+    display: block !important;
+    width: 100% !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 9.5pt !important;
+  }
+
+  th,
+  td {
+    border: 1px solid #334155 !important;
+    padding: 5px 7px !important;
+    color: #000000 !important;
+  }
+
+  thead {
+    display: table-header-group;
+    background-color: #F1F5F9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  tr,
+  .avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}

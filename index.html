@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CKG-CARE — Sistem Pencatatan Digital Cek Kesehatan Gratis | UPTD Puskesmas Karangkancana</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif']
+          },
+          colors: {
+            med: {
+              surface: '#F8FAFC',
+              teal: '#0D9488',
+              tealDark: '#0F766E',
+              blue: '#0284C7',
+              blueDark: '#0369A1'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Custom CSS & Print Styles -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-[#F8FAFC] text-slate-900 antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0 no-print"></div>
+
+  <!-- ========================================================================
+       1. HALAMAN LOGIN TERPROTEKSI (RBAC & QUICK DEMO LOGIN)
+       ======================================================================== -->
+  <section id="loginScreen" class="min-h-screen flex flex-col justify-between bg-gradient-to-br from-slate-50 via-teal-50/40 to-sky-50/70 p-4 sm:p-6 lg:p-8 no-print">
+    <!-- Top Accessibility Bar on Login -->
+    <div class="max-w-6xl w-full mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo-puskesmas.png" alt="Logo UPTD Puskesmas Karangkancana" class="h-10 sm:h-12 w-auto object-contain rounded-lg bg-white p-1 shadow-sm border border-slate-200" onerror="this.style.display='none'" />
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-100/80 px-2.5 py-0.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-teal-600 animate-pulse"></span>
+            UPTD Puskesmas Karangkancana
+          </span>
+          <p class="text-xs text-slate-500 mt-0.5">Kabupaten Kuningan — Program Cek Kesehatan Gratis (CKG)</p>
+        </div>
+      </div>
+
+      <button type="button" data-action="toggle-elderly" class="elderly-toggle-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-teal-50 hover:border-teal-500 text-slate-700 font-semibold text-sm shadow-sm transition">
+        <svg class="w-5 h-5 text-teal-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+        </svg>
+        <span>Mode Ramah Lansia / Aksesibilitas</span>
+        <span class="elderly-status-pill text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">OFF</span>
+      </button>
+    </div>
+
+    <!-- Main Login Card -->
+    <div class="max-w-6xl w-full mx-auto my-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Left: System Identity & Login Form -->
+      <div class="lg:col-span-5 bg-white rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/90 p-6 sm:p-8 flex flex-col justify-between card-surface">
+        <div>
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0D9488] to-[#0284C7] text-white flex items-center justify-center shadow-lg shadow-teal-600/20">
+              <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight text-slate-900">CKG-CARE</h1>
+              <p class="text-xs font-semibold text-[#0284C7]">Sistem Pencatatan Digital Kesehatan Terpadu</p>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-sky-50 border border-sky-200/80 mb-6">
+            <p class="text-xs font-semibold text-sky-900 flex items-start gap-2">
+              <svg class="w-4 h-4 text-sky-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span>Sesuai SOP Aturan Kerja, sistem hanya boleh diakses oleh petugas berwenang untuk menjaga kerahasiaan data medis warga.</span>
+            </p>
+          </div>
+
+          <form id="loginForm" class="space-y-4">
+            <div>
+              <label for="loginUsername" class="block text-sm font-bold text-slate-700 mb-1.5">ID Petugas / Username</label>
+              <input id="loginUsername" type="text" required autocomplete="username" placeholder="Contoh: nakes, admin, kepala, kader" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0D9488] focus:ring-2 focus:ring-teal-500/20 text-sm transition" />
+            </div>
+
+            <div>
+              <label for="loginPassword" class="block text-sm font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+              <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi (demo: 123)" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0D9488] focus:ring-2 focus:ring-teal-500/20 text-sm transition" />
+            </div>
+
+            <div id="loginError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold"></div>
+
+            <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:from-[#0F766E] hover:to-[#0369A1] text-white font-bold text-sm shadow-lg shadow-teal-600/25 transition flex items-center justify-center gap-2">
+              <span>Masuk ke Sistem CKG-CARE</span>
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 space-y-2">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span>Keamanan Siber Aktif: Verifikasi Dua Langkah (2FA OTP) &amp; Anti-Brute-Force</span>
+          </div>
+          <p class="text-xs text-slate-400">
+            Password default seluruh akun demo: <code class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-bold">123</code> (dilanjutkan OTP 6-digit)
+          </p>
+        </div>
+      </div>
+
+      <!-- Right: One-Click Quick Demo Login for 4 Roles -->
+      <div class="lg:col-span-7 bg-white/95 rounded-3xl shadow-xl shadow-slate-200/70 border border-slate-200/90 p-6 sm:p-8 flex flex-col justify-between card-surface">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Akses Cepat Demo (Quick Login)</h2>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">4 Peran Tim Pelaksana</span>
+          </div>
+          <p class="text-sm text-slate-600 mb-5">Pilih salah satu peran sesuai struktur organisasi Modul Acuan Proyek Pemberdayaan Masyarakat untuk menguji hak akses (RBAC) secara langsung:</p>
+
+          <div id="quickLoginGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <!-- Populated dynamically by app.js -->
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs text-slate-600">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0D9488]"></span>
+            <span>Privacy Masking NIK</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+            <span>Double-Check Klinis SOP</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+            <span>Inklusif Lansia & Disabilitas</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="max-w-6xl w-full mx-auto text-center text-xs text-slate-500 py-2">
+      Dikembangkan oleh <strong>Kelompok 2 — Pemberdayaan Masyarakat</strong> (Ade Imron, Kania Salsabila Aprilianti, Dea Ananda, Dhani Agung Firdaus) bersama <strong>UPTD Puskesmas Karangkancana</strong>.
+    </footer>
+  </section>
+
+  <!-- ========================================================================
+       2. SHELL UTAMA APLIKASI (SIDEBAR + HEADER + WORKSPACE)
+       ======================================================================== -->
+  <div id="appShell" class="hidden min-h-screen flex bg-[#F8FAFC]">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden no-print"></div>
+
+    <!-- Sidebar -->
+    <aside id="appSidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out no-print">
+      <div class="p-5 overflow-y-auto flex-1">
+        <!-- Brand -->
+        <div class="flex items-center justify-between gap-2 pb-5 mb-5 border-b border-slate-100">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#0D9488] to-[#0284C7] text-white flex items-center justify-center shadow-md shadow-teal-600/20 shrink-0">
+              <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+              </svg>
+            </div>
+            <div>
+              <span class="font-extrabold text-lg tracking-tight text-slate-900 block leading-none">CKG-CARE</span>
+              <span class="text-[11px] font-semibold text-[#0D9488]">Puskesmas Karangkancana</span>
+            </div>
+          </div>
+          <button id="btnCloseSidebar" type="button" class="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Tutup Menu">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Navigation Menu -->
+        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-3 mb-2">Menu Layanan</p>
+        <nav id="sidebarNav" class="space-y-1.5">
+          <!-- Populated dynamically based on RBAC permissions -->
+        </nav>
+
+        <!-- Puskesmas Identity Card -->
+        <div class="mt-6 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <img src="assets/logo-puskesmas.png" alt="Logo Puskesmas Karangkancana" class="h-8 w-auto object-contain mb-2" onerror="this.style.display='none'" />
+          <p class="text-xs font-bold text-slate-800">UPTD Puskesmas Karangkancana</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">Program CKG & Kelompok Rentan (Lansia, Disabilitas, Akses Terbatas)</p>
+        </div>
+      </div>
+
+      <!-- Current User Info & Logout -->
+      <div class="p-4 border-t border-slate-200 bg-slate-50/80">
+        <div class="flex items-start gap-3 mb-3">
+          <div id="sidebarUserAvatar" class="w-10 h-10 rounded-full bg-teal-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">
+            U
+          </div>
+          <div class="min-w-0">
+            <p id="sidebarUserName" class="text-sm font-bold text-slate-900 truncate">-</p>
+            <span id="sidebarUserRole" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800 mt-0.5">-</span>
+          </div>
+        </div>
+        <button id="btnLogout" type="button" class="w-full py-2.5 px-3 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-700 font-bold text-xs flex items-center justify-center gap-2 transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+          </svg>
+          <span>Keluar / Ganti Akun</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div id="mainWrapper" class="flex-1 flex flex-col min-w-0">
+
+      <!-- Sticky Top Header -->
+      <header id="appHeader" class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3.5 no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <button id="btnSidebarToggle" type="button" class="lg:hidden p-2 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50" aria-label="Buka Menu">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <div class="min-w-0">
+              <h1 id="pageTitle" class="text-lg sm:text-xl font-extrabold text-slate-900 truncate">Dashboard Eksekutif</h1>
+              <p id="pageSubtitle" class="text-xs text-slate-500 truncate">Pemantauan Program CKG UPTD Puskesmas Karangkancana</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span id="headerDateBadge" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-semibold">
+              <svg class="w-4 h-4 text-[#0284C7]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span></span>
+            </span>
+
+            <!-- Quick Lock Screen (Cybersecurity Session Lock) -->
+            <button id="btnLockSession" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-white hover:bg-amber-50 hover:border-amber-400 text-slate-700 font-bold text-xs sm:text-sm shadow-sm transition" title="Kunci layar sementara saat meninggalkan meja pelayanan (memerlukan OTP 2FA untuk membuka)">
+              <svg class="w-4 h-4 text-amber-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+              </svg>
+              <span class="hidden md:inline">Kunci Layar</span>
+            </button>
+
+            <!-- Mandatory Accessibility Toggle Button -->
+            <button type="button" data-action="toggle-elderly" class="elderly-toggle-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-teal-50 hover:border-teal-500 text-slate-800 font-bold text-xs sm:text-sm shadow-sm transition" title="Perbesar huruf dan tingkatkan kontras tombol untuk lansia & petugas senior">
+              <svg class="w-4 h-4 sm:w-5 sm:h-5 text-[#0D9488] shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span class="hidden sm:inline">Mode Ramah Lansia / Aksesibilitas</span>
+              <span class="sm:hidden">Ramah Lansia</span>
+              <span class="elderly-status-pill text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-extrabold">OFF</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto space-y-6">
+
+        <!-- ================================================================
+             VIEW 1: DASHBOARD EKSEKUTIF & EVALUASI PARTISIPATIF
+             ================================================================ -->
+        <section id="view-dashboard" class="app-view space-y-6 animate-fade-up">
+          <!-- Role Welcome Banner -->
+          <div class="rounded-3xl bg-gradient-to-r from-[#0D9488] via-[#0F766E] to-[#0284C7] text-white p-5 sm:p-6 shadow-lg shadow-teal-700/15 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">
+                <span id="dashRoleBadge">Peran Aktif</span>
+              </div>
+              <h2 id="dashWelcomeTitle" class="text-xl sm:text-2xl font-extrabold">Selamat Datang di CKG-CARE</h2>
+              <p id="dashWelcomeDesc" class="text-sm text-teal-50 mt-1 max-w-2xl">Kelola pencatatan CKG secara akurat, cepat, dan inklusif bagi kelompok rentan di Kecamatan Karangkancana.</p>
+            </div>
+            <div id="dashQuickActions" class="flex flex-wrap gap-2.5 shrink-0">
+              <!-- Populated per role -->
+            </div>
+          </div>
+
+          <!-- 4 Real-Time KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="kpi-card bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Total Pasien Terdaftar</span>
+                <span class="w-9 h-9 rounded-xl bg-teal-50 text-[#0D9488] flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                </span>
+              </div>
+              <p id="kpiTotalPatients" class="text-3xl font-extrabold text-slate-900">0</p>
+              <p id="kpiTotalPatientsSub" class="text-xs text-slate-500 mt-1">Warga wilayah kerja Karangkancana</p>
+            </div>
+
+            <div class="kpi-card bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Pemeriksaan CKG Bulan Ini</span>
+                <span class="w-9 h-9 rounded-xl bg-sky-50 text-[#0284C7] flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                  </svg>
+                </span>
+              </div>
+              <p id="kpiMonthlyExams" class="text-3xl font-extrabold text-slate-900">0</p>
+              <p id="kpiMonthlyExamsSub" class="text-xs text-slate-500 mt-1">Kunjungan klinis terverifikasi SOP</p>
+            </div>
+
+            <div class="kpi-card bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Cakupan Kelompok Rentan</span>
+                <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                </span>
+              </div>
+              <p id="kpiVulnerable" class="text-3xl font-extrabold text-slate-900">0%</p>
+              <p id="kpiVulnerableSub" class="text-xs text-slate-500 mt-1">Lansia, Disabilitas & Akses Terbatas</p>
+            </div>
+
+            <div class="kpi-card bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Tingkat Kelengkapan Data</span>
+                <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </span>
+              </div>
+              <p id="kpiCompleteness" class="text-3xl font-extrabold text-slate-900">0%</p>
+              <p id="kpiCompletenessSub" class="text-xs text-slate-500 mt-1">Validitas identitas & pemeriksaan digital</p>
+            </div>
+          </div>
+
+          <!-- Chart.js Analytics Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Tren Kunjungan CKG Bulanan</h3>
+                  <p class="text-xs text-slate-500">Jumlah pemeriksaan klinis CKG 6 bulan terakhir di Puskesmas Karangkancana</p>
+                </div>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-[#0D9488]">Real-Time</span>
+              </div>
+              <div class="h-64 relative">
+                <canvas id="chartMonthlyTrend"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Proporsi Status Kesehatan Pasien</h3>
+                  <p class="text-xs text-slate-500">Berdasarkan hasil pemeriksaan klinis terakhir tiap pasien</p>
+                </div>
+              </div>
+              <div class="h-64 relative flex items-center justify-center">
+                <canvas id="chartHealthStatus"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Participatory Evaluation & Community Feedback Panel -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 card-surface">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#0284C7] bg-sky-50 px-2.5 py-0.5 rounded-full mb-1">
+                  Evaluasi Partisipatif Masyarakat & Kader
+                </span>
+                <h3 class="text-lg font-extrabold text-slate-900">Panel Survei Kepuasan & Umpan Balik Layanan CKG</h3>
+                <p class="text-xs text-slate-500">Sarana resmi bagi Kader Posyandu, pasien, dan keluarga untuk menilai kecepatan layanan dan keramahan akses kelompok rentan.</p>
+              </div>
+              <div class="flex items-center gap-3 bg-teal-50 border border-teal-200 rounded-2xl px-4 py-2.5">
+                <div class="text-right">
+                  <p class="text-[11px] font-bold text-teal-700 uppercase">Indeks Kepuasan</p>
+                  <p id="surveyAvgScore" class="text-xl font-extrabold text-teal-900">0.0 / 5.0</p>
+                </div>
+                <div class="w-9 h-9 rounded-xl bg-[#0D9488] text-white flex items-center justify-center font-extrabold">★</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+              <!-- Survey Submission Form -->
+              <form id="surveyForm" class="lg:col-span-5 space-y-3.5 bg-slate-50 p-4 sm:p-5 rounded-2xl border border-slate-200/80">
+                <h4 class="text-sm font-extrabold text-slate-800">Kirim Umpan Balik Baru</h4>
+
+                <div>
+                  <label for="srvSender" class="block text-xs font-bold text-slate-700 mb-1">Nama Pengirim / Kader / Keluarga *</label>
+                  <input id="srvSender" type="text" required placeholder="Contoh: Ibu Eni Rohaeni (Kader Posyandu)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="srvDesa" class="block text-xs font-bold text-slate-700 mb-1">Wilayah Desa *</label>
+                    <select id="srvDesa" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></select>
+                  </div>
+                  <div>
+                    <label for="srvPatientRef" class="block text-xs font-bold text-slate-700 mb-1">Pasien Terkait (Opsional)</label>
+                    <input id="srvPatientRef" type="text" placeholder="Nama warga / Posyandu" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="srvRating" class="block text-xs font-bold text-slate-700 mb-1">Penilaian Kepuasan *</label>
+                    <select id="srvRating" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                      <option value="5">★★★★★ (5) Sangat Puas</option>
+                      <option value="4">★★★★☆ (4) Puas</option>
+                      <option value="3">★★★☆☆ (3) Cukup</option>
+                      <option value="2">★★☆☆☆ (2) Kurang Puas</option>
+                      <option value="1">★☆☆☆☆ (1) Perlu Perbaikan</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label for="srvSpeed" class="block text-xs font-bold text-slate-700 mb-1">Kecepatan Loket & Layanan *</label>
+                    <select id="srvSpeed" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                      <option value="Sangat Cepat (< 10 menit)">Sangat Cepat (&lt; 10 menit)</option>
+                      <option value="Cepat (10–20 menit)">Cepat (10–20 menit)</option>
+                      <option value="Sedang (20–30 menit)">Sedang (20–30 menit)</option>
+                      <option value="Lambat (> 30 menit)">Lambat (&gt; 30 menit)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="srvAccess" class="block text-xs font-bold text-slate-700 mb-1">Evaluasi Ramah Lansia & Disabilitas *</label>
+                  <select id="srvAccess" required class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                    <option value="Ya, sangat membantu lansia/disabilitas">Ya, sangat membantu lansia/disabilitas</option>
+                    <option value="Cukup baik, perlu tambahan pendampingan">Cukup baik, perlu tambahan pendampingan</option>
+                    <option value="Perlu peningkatan fasilitas akses">Perlu peningkatan fasilitas akses</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="srvComment" class="block text-xs font-bold text-slate-700 mb-1">Masukan / Aspirasi Lapangan *</label>
+                  <textarea id="srvComment" rows="2" required placeholder="Tuliskan pengalaman pelayanan atau saran perbaikan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-[#0284C7] hover:bg-[#0369A1] text-white font-bold text-sm transition shadow-sm">
+                  Kirim Umpan Balik Masyarakat
+                </button>
+              </form>
+
+              <!-- Recent Community Feedback List -->
+              <div class="lg:col-span-7 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                  <h4 class="text-sm font-extrabold text-slate-800">Aspirasi & Masukan Terbaru</h4>
+                  <span id="surveyCountBadge" class="text-xs font-bold text-slate-500">0 masukan</span>
+                </div>
+                <div id="surveyList" class="space-y-3 max-h-[380px] overflow-y-auto pr-1">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: MANAJEMEN PASIEN & PENCARIAN KILAT (< 2 DETIK)
+             ================================================================ -->
+        <section id="view-patients" class="app-view hidden space-y-5 animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Basis Data Pasien & Pencarian Kilat</h2>
+              <p class="text-xs text-slate-500">Nomor NIK disensor otomatis sesuai SOP Kerahasiaan Data dan hanya terbuka lengkap pada rekam medis berwenang.</p>
+            </div>
+            <div id="patientTopActions" class="flex flex-wrap gap-2.5">
+              <!-- Rendered dynamically by role -->
+            </div>
+          </div>
+
+          <!-- Instant Search & Multi-Filter Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 card-surface space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-12 gap-3">
+              <div class="sm:col-span-2 xl:col-span-5 relative flex items-center">
+                <span class="absolute left-3.5 inset-y-0 flex items-center pointer-events-none">
+                  <svg class="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </span>
+                <input id="patientSearchInput" type="search" placeholder="Cari cepat NIK, Nama Pasien, atau Dusun/Desa..." class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:border-[#0D9488] text-sm" />
+              </div>
+
+              <div class="xl:col-span-3">
+                <select id="filterDesa" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                  <option value="">Semua Desa / Dusun</option>
+                </select>
+              </div>
+
+              <div class="xl:col-span-2">
+                <select id="filterKategori" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                  <option value="">Semua Kategori</option>
+                  <option value="Umum">Umum</option>
+                  <option value="Lansia">Lansia (&ge;60 th)</option>
+                  <option value="Penyandang Disabilitas">Penyandang Disabilitas</option>
+                  <option value="Akses Terbatas">Akses Terbatas</option>
+                </select>
+              </div>
+
+              <div class="xl:col-span-2">
+                <select id="filterStatus" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+                  <option value="">Semua Status Klinis</option>
+                  <option value="Normal">Normal</option>
+                  <option value="Risiko Tinggi">Risiko Tinggi</option>
+                  <option value="Perlu Rujukan">Perlu Rujukan</option>
+                  <option value="Belum Diperiksa">Belum Diperiksa</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+              <div class="flex items-center gap-2">
+                <span id="searchLatencyBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                  <span>0 pasien ditemukan dalam 0.1 md</span>
+                </span>
+                <button id="btnResetFilters" type="button" class="text-[#0284C7] hover:underline font-semibold">Reset Filter</button>
+              </div>
+              <span class="text-slate-500">Target SOP Pencarian Riwayat: <strong>&lt; 2 Detik</strong></span>
+            </div>
+          </div>
+
+          <!-- Patients Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-surface">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                    <th class="py-3.5 px-4">NIK (Tersensor)</th>
+                    <th class="py-3.5 px-4">Nama & Usia</th>
+                    <th class="py-3.5 px-4">Desa / Dusun</th>
+                    <th class="py-3.5 px-4">Kategori Khusus</th>
+                    <th class="py-3.5 px-4">Status Data</th>
+                    <th class="py-3.5 px-4">Status Kesehatan</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="patientTableBody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: MODUL PEMERIKSAAN KLINIS CKG & VALIDASI GANDA (SOP)
+             ================================================================ -->
+        <section id="view-clinical" class="app-view hidden space-y-5 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Input Pemeriksaan Klinis CKG</h2>
+              <p class="text-xs text-slate-500">Dilengkapi kalkulator IMT otomatis, peringatan ambang batas klinis, dan Verifikasi Ganda (Double-Check SOP).</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-sky-50 text-[#0284C7] border border-sky-200">
+              SOP Aturan Kerja #2 & #4 Aktif
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <!-- Patient Selection & Live Clinical Alerts -->
+            <div class="lg:col-span-4 space-y-4">
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 card-surface space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">1. Pilih Pasien Terdaftar</h3>
+                <input id="clinicalPatientSearch" type="search" placeholder="Filter cepat nama atau desa pasien..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+                <div>
+                  <label for="clinicalPatientSelect" class="sr-only">Pilih Pasien</label>
+                  <select id="clinicalPatientSelect" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold"></select>
+                </div>
+
+                <div id="clinicalPatientSummary" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <!-- Live Clinical Warning Panel -->
+              <div class="bg-white rounded-2xl border border-slate-200 p-5 card-surface space-y-3">
+                <h3 class="text-sm font-extrabold text-slate-900">Peringatan Klinis Otomatis</h3>
+                <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-between">
+                  <div>
+                    <p class="text-[11px] font-bold text-teal-700 uppercase">Kalkulasi IMT / BMI</p>
+                    <p id="liveBmiValue" class="text-2xl font-extrabold text-teal-900">- kg/m²</p>
+                  </div>
+                  <span id="liveBmiCategory" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-teal-800 border border-teal-200">Isi BB & TB</span>
+                </div>
+
+                <div id="liveClinicalAlerts" class="space-y-2 text-xs">
+                  <p class="text-slate-500">Masukkan angka vital untuk melihat deteksi dini risiko kesehatan secara otomatis.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clinical Form -->
+            <form id="clinicalForm" class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 card-surface space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                <h3 class="text-base font-extrabold text-slate-900">2. Formulir Parameter Pemeriksaan CKG</h3>
+                <span class="text-xs text-slate-500">* Wajib diisi lengkap sesuai fakta klinis</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="exDate" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pemeriksaan *</label>
+                  <input id="exDate" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+                <div>
+                  <label for="exSys" class="block text-xs font-bold text-slate-700 mb-1">TD Sistolik (mmHg) *</label>
+                  <input id="exSys" type="number" min="60" max="260" required placeholder="Contoh: 120" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+                <div>
+                  <label for="exDia" class="block text-xs font-bold text-slate-700 mb-1">TD Diastolik (mmHg) *</label>
+                  <input id="exDia" type="number" min="40" max="160" required placeholder="Contoh: 80" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="exGds" class="block text-xs font-bold text-slate-700 mb-1">Gula Darah Sewaktu / GDS (mg/dL) *</label>
+                  <input id="exGds" type="number" min="30" max="700" required placeholder="Contoh: 110" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+                <div>
+                  <label for="exChol" class="block text-xs font-bold text-slate-700 mb-1">Kolesterol Total (mg/dL) *</label>
+                  <input id="exChol" type="number" min="50" max="600" required placeholder="Contoh: 185" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+                <div>
+                  <label for="exUric" class="block text-xs font-bold text-slate-700 mb-1">Asam Urat (mg/dL) *</label>
+                  <input id="exUric" type="number" step="0.1" min="1" max="20" required placeholder="Contoh: 5.8" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="exWeight" class="block text-xs font-bold text-slate-700 mb-1">Berat Badan (kg) *</label>
+                  <input id="exWeight" type="number" step="0.1" min="15" max="250" required placeholder="Contoh: 60" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+                <div>
+                  <label for="exHeight" class="block text-xs font-bold text-slate-700 mb-1">Tinggi Badan (cm) *</label>
+                  <input id="exHeight" type="number" step="0.5" min="80" max="230" required placeholder="Contoh: 162" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label for="exComplaint" class="block text-xs font-bold text-slate-700 mb-1">Keluhan Utama & Anamnesis Singkat *</label>
+                <textarea id="exComplaint" rows="2" required placeholder="Tuliskan keluhan pasien atau tulis 'Tidak ada keluhan' bila skrining sehat..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+              </div>
+
+              <div>
+                <label for="exFollowUp" class="block text-xs font-bold text-slate-700 mb-1">Tindak Lanjut Medis *</label>
+                <select id="exFollowUp" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm mb-2">
+                  <option value="">-- Pilih Rencana Tindak Lanjut --</option>
+                  <option value="Edukasi Gaya Hidup Sehat & Konseling Gizi">Edukasi Gaya Hidup Sehat & Konseling Gizi</option>
+                  <option value="Pemantauan Rutin Posyandu / Puskesmas Bulan Depan">Pemantauan Rutin Posyandu / Puskesmas Bulan Depan</option>
+                  <option value="Pemberian Terapi Obat & Kontrol Ulang">Pemberian Terapi Obat & Kontrol Ulang</option>
+                  <option value="Rujukan ke FKRTL / RSUD Kuningan untuk Evaluasi Lanjutan">Rujukan ke FKRTL / RSUD Kuningan untuk Evaluasi Lanjutan</option>
+                </select>
+                <input id="exFollowUpNote" type="text" placeholder="Catatan tambahan tindak lanjut / resep / jadwal kunjungan ulang (opsional)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+              </div>
+
+              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                <button type="reset" id="btnResetClinicalForm" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">
+                  Bersihkan Form
+                </button>
+                <button type="submit" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:from-[#0F766E] hover:to-[#0369A1] text-white font-bold text-sm shadow-lg shadow-teal-600/20 flex items-center gap-2">
+                  <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                  </svg>
+                  <span>Tinjau & Verifikasi Ganda (SOP)</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: DETAIL LONGITUDINAL PASIEN (RIWAYAT & GRAFIK TREN)
+             ================================================================ -->
+        <section id="view-patient-detail" class="app-view hidden space-y-5 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <button id="btnBackToPatients" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+              </svg>
+              <span>Kembali ke Daftar Pasien</span>
+            </button>
+
+            <div id="detailActionButtons" class="flex flex-wrap gap-2">
+              <!-- Populated per role -->
+            </div>
+          </div>
+
+          <!-- Patient Identity Header Card -->
+          <div id="detailProfileCard" class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 card-surface">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Longitudinal Chart + Timeline -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <h3 class="text-base font-extrabold text-slate-900">Grafik Perkembangan Tekanan Darah & Gula Darah</h3>
+              <p class="text-xs text-slate-500 mb-4">Pemantauan longitudinal antar kunjungan CKG</p>
+              <div class="h-72 relative">
+                <canvas id="chartPatientLongitudinal"></canvas>
+              </div>
+            </div>
+
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 card-surface">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-base font-extrabold text-slate-900">Timeline Riwayat Kunjungan CKG</h3>
+                  <p class="text-xs text-slate-500">Rekam medis kronologis dari pemeriksaan terbaru</p>
+                </div>
+                <span id="detailVisitCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-[#0D9488]">0 kunjungan</span>
+              </div>
+              <div id="patientTimelineList" class="space-y-4">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 5: REKAPITULASI & LAPORAN RESMI (EXPORT CSV & PRINT)
+             ================================================================ -->
+        <section id="view-reports" class="app-view hidden space-y-5 animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Rekapitulasi & Laporan Resmi CKG</h2>
+              <p class="text-xs text-slate-500">Menghilangkan beban hitung manual register kertas melalui ekspor spreadsheet & cetak kop surat resmi.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-sm transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+                <span>Export ke Excel / CSV</span>
+              </button>
+              <button id="btnPrintReport" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:from-[#0F766E] hover:to-[#0369A1] text-white font-bold text-sm shadow-md transition">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                <span>Cetak Laporan Resmi (Print)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Report Filters -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 card-surface grid grid-cols-1 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="repMonth" class="block text-xs font-bold text-slate-600 mb-1">Periode Bulan</label>
+              <select id="repMonth" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="all">Semua Periode</option>
+                <option value="current">Bulan Berjalan</option>
+              </select>
+            </div>
+            <div>
+              <label for="repDesa" class="block text-xs font-bold text-slate-600 mb-1">Wilayah Desa</label>
+              <select id="repDesa" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="">Semua Desa</option>
+              </select>
+            </div>
+            <div>
+              <label for="repKategori" class="block text-xs font-bold text-slate-600 mb-1">Kategori Khusus</label>
+              <select id="repKategori" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="">Semua Kategori</option>
+                <option value="Umum">Umum</option>
+                <option value="Lansia">Lansia</option>
+                <option value="Penyandang Disabilitas">Penyandang Disabilitas</option>
+                <option value="Akses Terbatas">Akses Terbatas</option>
+              </select>
+            </div>
+            <div>
+              <label for="repStatus" class="block text-xs font-bold text-slate-600 mb-1">Status Kesehatan</label>
+              <select id="repStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="">Semua Status</option>
+                <option value="Normal">Normal</option>
+                <option value="Risiko Tinggi">Risiko Tinggi</option>
+                <option value="Perlu Rujukan">Perlu Rujukan</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Report Summary Pills -->
+          <div id="reportSummaryBar" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <!-- Report Table -->
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-surface">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                    <th class="py-3 px-3">No</th>
+                    <th class="py-3 px-3">Tanggal</th>
+                    <th class="py-3 px-3">NIK (Tersensor)</th>
+                    <th class="py-3 px-3">Nama Pasien</th>
+                    <th class="py-3 px-3">Kategori</th>
+                    <th class="py-3 px-3">TD (mmHg)</th>
+                    <th class="py-3 px-3">GDS</th>
+                    <th class="py-3 px-3">Kol / AU</th>
+                    <th class="py-3 px-3">IMT</th>
+                    <th class="py-3 px-3">Status</th>
+                    <th class="py-3 px-3">Tindak Lanjut</th>
+                  </tr>
+                </thead>
+                <tbody id="reportTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 6: LOG AUDIT AKTIVITAS (AUDIT TRAIL)
+             ================================================================ -->
+        <section id="view-audit" class="app-view hidden space-y-5 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Log Audit Aktivitas Sistem (Audit Trail)</h2>
+              <p class="text-xs text-slate-500">Pemantauan keamanan akses, pembukaan sensor NIK, verifikasi data, dan pencatatan klinis sesuai SOP.</p>
+            </div>
+            <span class="text-xs font-bold px-3 py-1.5 rounded-full bg-teal-50 text-[#0D9488] border border-teal-200">
+              Eksklusif Pengawasan Kepala UPTD Puskesmas
+            </span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 card-surface flex flex-wrap gap-3 items-center justify-between">
+            <div class="flex flex-wrap gap-3 flex-1">
+              <input id="auditSearch" type="search" placeholder="Cari nama petugas atau detail aktivitas..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 text-sm" />
+              <select id="auditActionFilter" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm">
+                <option value="">Semua Jenis Aktivitas</option>
+                <option value="LOGIN">Login Petugas</option>
+                <option value="VERIFIKASI_2FA_BERHASIL">Verifikasi 2FA Berhasil</option>
+                <option value="VERIFIKASI_2FA_GAGAL">Verifikasi 2FA Gagal</option>
+                <option value="AKUN_TERKUNCI_2FA">Akun Terkunci (Anti-Brute-Force)</option>
+                <option value="KUNCI_LAYAR_SESI">Kunci Layar Sesi</option>
+                <option value="BUKA_NIK_LENGKAP">Buka Sensor NIK</option>
+                <option value="SIMPAN_PEMERIKSAAN_CKG">Simpan Pemeriksaan CKG</option>
+                <option value="REGISTRASI_PASIEN">Registrasi Pasien</option>
+                <option value="RUJUKAN_POSYANDU">Rujukan Posyandu</option>
+                <option value="VERIFIKASI_DATA">Verifikasi Data Admin</option>
+                <option value="EXPORT_LAPORAN">Export / Cetak Laporan</option>
+              </select>
+            </div>
+            <span id="auditCountBadge" class="text-xs font-bold text-slate-500">0 log tercatat</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden card-surface">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                    <th class="py-3.5 px-4">Waktu</th>
+                    <th class="py-3.5 px-4">Petugas</th>
+                    <th class="py-3.5 px-4">Peran</th>
+                    <th class="py-3.5 px-4">Aktivitas</th>
+                    <th class="py-3.5 px-4">Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="auditTableBody" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <!-- Populated dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 7: PANDUAN PENGGUNAAN & SOP DIGITAL (PEMBERDAYAAN PETUGAS)
+             ================================================================ -->
+        <section id="view-guide" class="app-view hidden space-y-6 animate-fade-up">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Panduan Penggunaan & SOP Digital</h2>
+              <p class="text-xs text-slate-500">Materi alih pengetahuan & kemandirian operasional petugas UPTD Puskesmas Karangkancana (Kelompok 2).</p>
+            </div>
+            <button id="btnResetDemoData" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs transition">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Reset Data Demo Awal</span>
+            </button>
+          </div>
+
+          <!-- Interactive Role Step-by-Step Guide -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 card-surface">
+            <h3 class="text-base font-extrabold text-slate-900 mb-3">Alur Operasional Harian Langkah demi Langkah</h3>
+            <div class="flex flex-wrap gap-2 mb-4" id="guideRoleTabs">
+              <button type="button" data-guide-role="admin" class="guide-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-[#0D9488] text-white">1. Petugas Administrasi</button>
+              <button type="button" data-guide-role="nakes" class="guide-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">2. Petugas Kesehatan (Nakes)</button>
+              <button type="button" data-guide-role="kader" class="guide-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">3. Kader Posyandu</button>
+              <button type="button" data-guide-role="kepala" class="guide-tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">4. Kepala UPTD Puskesmas</button>
+            </div>
+            <div id="guideRoleContent" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-sm">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <!-- 5 SOP Rules + Mitigation Strategies -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 card-surface">
+              <h3 class="text-base font-extrabold text-slate-900 mb-1">5 Aturan Kerja Mengikat (SOP)</h3>
+              <p class="text-xs text-slate-500 mb-4">Mengacu pada Bagian 7 Modul Acuan Proyek CKG-CARE.</p>
+              <div id="sopRulesList" class="space-y-3">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 card-surface flex flex-col justify-between space-y-5">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900 mb-1">Alur Penyelesaian Kendala Teknis & Konflik</h3>
+                <p class="text-xs text-slate-500 mb-4">Strategi mitigasi masa transisi manual ke digital (Bagian 8 Modul Acuan).</p>
+                <div id="mitigationList" class="space-y-2.5">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <!-- Self-Reliance Checklist -->
+              <div class="p-4 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-extrabold text-teal-900">Checklist Kemandirian Digital Petugas</h4>
+                  <span id="checklistProgress" class="text-xs font-extrabold text-teal-700">0/4</span>
+                </div>
+                <div id="guideChecklist" class="space-y-2 text-xs font-medium text-slate-700">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       3. MODALS (REGISTRASI/EDIT PASIEN & DOUBLE-CHECK KLINIS SOP)
+       ======================================================================== -->
+
+  <!-- Modal Registrasi / Edit / Rujukan Posyandu Pasien -->
+  <div id="patientModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-slate-200 animate-modal-pop">
+      <div class="sticky top-0 bg-white/95 backdrop-blur px-6 py-4 border-b border-slate-100 flex items-center justify-between z-10">
+        <div>
+          <h3 id="patientModalTitle" class="text-lg font-extrabold text-slate-900">Registrasi Pasien Baru</h3>
+          <p id="patientModalSubtitle" class="text-xs text-slate-500">Lengkapi seluruh kolom bertanda (*) sesuai SOP Kelengkapan Data.</p>
+        </div>
+        <button type="button" data-close-modal="patientModal" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="patientForm" class="p-6 space-y-4">
+        <input id="pEditId" type="hidden" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pNik" class="block text-xs font-bold text-slate-700 mb-1">NIK (16 Digit) *</label>
+            <input id="pNik" type="text" inputmode="numeric" maxlength="16" pattern="\d{16}" required placeholder="Contoh: 3208151205800001" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono" />
+            <p class="text-[11px] text-slate-400 mt-0.5">Wajib 16 digit angka sesuai KTP/KK.</p>
+          </div>
+
+          <div>
+            <label for="pNama" class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+            <input id="pNama" type="text" required placeholder="Nama lengkap pasien" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label for="pTglLahir" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir *</label>
+            <input id="pTglLahir" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Usia & Deteksi Lansia</label>
+            <div id="pAgePreview" class="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-600">
+              Pilih tanggal lahir
+            </div>
+          </div>
+
+          <div>
+            <label for="pJk" class="block text-xs font-bold text-slate-700 mb-1">Jenis Kelamin *</label>
+            <select id="pJk" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+              <option value="">-- Pilih --</option>
+              <option value="L">Laki-laki</option>
+              <option value="P">Perempuan</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="pDesa" class="block text-xs font-bold text-slate-700 mb-1">Desa / Dusun *</label>
+            <select id="pDesa" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></select>
+          </div>
+
+          <div>
+            <label for="pNoHp" class="block text-xs font-bold text-slate-700 mb-1">No. HP / Kontak Keluarga *</label>
+            <input id="pNoHp" type="tel" required placeholder="08xxxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label for="pKategori" class="block text-xs font-bold text-slate-700 mb-1">Kategori Khusus (Inklusivitas) *</label>
+          <select id="pKategori" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm">
+            <option value="Umum">Umum</option>
+            <option value="Lansia">Lansia (&ge;60 tahun)</option>
+            <option value="Penyandang Disabilitas">Penyandang Disabilitas</option>
+            <option value="Akses Terbatas">Warga Akses Terbatas / Terpencil</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="pCatatanAkses" class="block text-xs font-bold text-slate-700 mb-1">Catatan Pendampingan / Kebutuhan Khusus</label>
+          <textarea id="pCatatanAkses" rows="2" placeholder="Contoh: Membutuhkan kursi roda, pendampingan kader, atau prioritas antrean depan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"></textarea>
+        </div>
+
+        <div class="pt-4 border-t border-slate-100 flex justify-end gap-2.5">
+          <button type="button" data-close-modal="patientModal" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">Batal</button>
+          <button type="submit" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:from-[#0F766E] hover:to-[#0369A1] text-white font-bold text-sm shadow-md">
+            Simpan Data Pasien
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Konfirmasi Verifikasi Ganda (SOP Aturan Kerja #4) -->
+  <div id="doubleCheckModal" class="modal-backdrop fixed inset-0 z-50 hidden bg-slate-900/65 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border-2 border-teal-500/40 animate-modal-pop">
+      <div class="px-6 py-4 bg-gradient-to-r from-teal-50 to-sky-50 border-b border-teal-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-[#0D9488] text-white flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Review & Double-Check Data Medis</h3>
+            <p class="text-xs text-slate-600">SOP Aturan Kerja #4 — Verifikasi Ulang Sebelum Penyimpanan Permanen</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="doubleCheckModal" class="p-1.5 rounded-lg text-slate-500 hover:bg-white">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div id="doubleCheckSummary" class="space-y-3 text-sm">
+          <!-- Populated dynamically -->
+        </div>
+
+        <label class="flex items-start gap-3 p-4 rounded-2xl bg-amber-50 border-2 border-amber-300 cursor-pointer select-none">
+          <input id="doubleCheckAgree" type="checkbox" class="mt-0.5 w-5 h-5 accent-[#0D9488] rounded cursor-pointer shrink-0" />
+          <span class="text-xs sm:text-sm font-bold text-amber-950 leading-snug">
+            Saya telah memverifikasi kesesuaian data medis pasien dan memastikan seluruh angka hasil pemeriksaan sudah benar sesuai fakta klinis.
+          </span>
+        </label>
+
+        <div class="pt-2 flex justify-end gap-2.5">
+          <button type="button" data-close-modal="doubleCheckModal" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">
+            Periksa Ulang
+          </button>
+          <button id="btnConfirmSaveExam" type="button" disabled class="px-6 py-2.5 rounded-xl bg-[#0D9488] hover:bg-[#0F766E] disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md transition">
+            Simpan Permanen ke Rekam Medis
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Verifikasi Dua Langkah (2FA / Cyber Security) -->
+  <div id="twoFactorModal" class="modal-backdrop fixed inset-0 z-[70] hidden bg-slate-900/75 backdrop-blur-md flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border-2 border-[#0284C7]/30 overflow-hidden animate-modal-pop">
+      <div class="px-6 py-4 bg-gradient-to-r from-sky-50 via-teal-50 to-white border-b border-slate-200 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0284C7] to-[#0D9488] text-white flex items-center justify-center shadow-md">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+          </div>
+          <div>
+            <h3 id="twoFactorTitle" class="text-base sm:text-lg font-extrabold text-slate-900">Verifikasi Dua Langkah (2FA)</h3>
+            <p id="twoFactorSubtitle" class="text-xs text-slate-600">Keamanan Siber Lapis Kedua — OTP 6-Digit</p>
+          </div>
+        </div>
+        <button id="btnCancelTwoFactorTop" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Tutup">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="twoFactorForm" class="p-6 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+          <p class="text-slate-500 font-semibold">Petugas Terotentikasi (Tahap 1):</p>
+          <p id="twoFactorUserLabel" class="text-sm font-extrabold text-slate-900">-</p>
+          <p id="twoFactorChannelLabel" class="text-[11px] text-[#0284C7] font-bold">Saluran: Authenticator Terenkripsi UPTD Puskesmas</p>
+        </div>
+
+        <!-- Simulated Secure Authenticator Notification -->
+        <div id="twoFactorSimBox" class="p-4 rounded-2xl bg-gradient-to-br from-teal-50 to-sky-50 border border-teal-200 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-teal-800">Simulasi Authenticator OTP</span>
+            <span id="twoFactorCountdown" class="text-xs font-mono font-extrabold px-2 py-0.5 rounded-full bg-white text-teal-800 border border-teal-200">02:00</span>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <span id="twoFactorSimCode" class="text-2xl font-mono font-extrabold tracking-[0.28em] text-slate-900 select-all">------</span>
+            <button id="btnFillDemoOtp" type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-teal-100 text-teal-800 border border-teal-300 font-bold text-xs shadow-sm transition">
+              Isi Otomatis
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-600">Kode sekali pakai berlaku 2 menit. Maksimal 3 kali salah sebelum penguncian otomatis 30 detik.</p>
+        </div>
+
+        <div>
+          <label for="twoFactorOtpInput" class="block text-xs font-bold text-slate-700 mb-1.5">Masukkan Kode OTP 6-Digit *</label>
+          <input id="twoFactorOtpInput" type="text" inputmode="numeric" maxlength="6" pattern="\d{6}" required autocomplete="one-time-code" placeholder="• • • • • •" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 focus:border-[#0D9488] bg-white text-center font-mono text-2xl font-extrabold tracking-[0.35em] text-slate-900" />
+        </div>
+
+        <div id="twoFactorError" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="btnResendOtp" type="button" class="text-xs font-bold text-[#0284C7] hover:underline">
+            Kirim Ulang Kode OTP
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnCancelTwoFactor" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-bold text-sm">
+              Batal
+            </button>
+            <button id="btnVerifyOtp" type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0D9488] to-[#0284C7] hover:from-[#0F766E] hover:to-[#0369A1] disabled:opacity-45 disabled:cursor-not-allowed text-white font-bold text-sm shadow-md transition">
+              Verifikasi &amp; Masuk
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       4. OFFICIAL PRINT CONTAINER (HANYA MUNCUL SAAT WINDOW.PRINT())
+       ======================================================================== -->
+  <section id="printSheet" class="print-only">
+    <!-- Populated dynamically prior to window.print() -->
+  </section>
+
+  <!-- Scripts -->
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

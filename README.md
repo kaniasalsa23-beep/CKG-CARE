@@ -156,10 +156,10 @@ Proyek ini disusun dan dikembangkan melalui kemitraan bersama **UPTD Puskesmas K
 
 | No | Nama Lengkap | Username GitHub | Peran dalam Tim |
 | :---: | :--- | :--- | :--- |
-| **1** | **Ade Imron** | - | 👑 **Ketua Tim Pelaksana** |
+| **1** | **Ade Imron** | [@adeimrondev](https://github.com/adeimrondev) | 👑 **Ketua Tim Pelaksana** |
 | **2** | **Kania Salsabila Aprilianti** | [@kaniasalsa23-beep](https://github.com/kaniasalsa23-beep) | 💻 **Anggota Tim (Pengembang & Dokumentasi)** |
 | **3** | **Dea Ananda** | [@deaannd994-art](https://github.com/deaannd994-art) | 🧩 **Anggota Tim (Analisis Kebutuhan & Sistem)** |
-| **4** | **Dhani Agung Firdaus** | - | 🛠️ **Anggota Tim (Implementasi & Pengujian)** |
+| **4** | **Dhani Agung Firdaus** | [@dhaniaf](https://github.com/dhaniaf) | 🛠️ **Anggota Tim (Implementasi & Pengujian)** |
 
 ---
 
